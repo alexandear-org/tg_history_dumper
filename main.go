@@ -396,6 +396,9 @@ func dump() error {
 			*cfgAttr = *srcValue
 		}
 	}
+	if err := config.loadEnv(".env"); err != nil {
+		return merry.Wrap(err)
+	}
 	if *appID != 0 {
 		config.AppID = int32(*appID)
 	}
@@ -414,7 +417,7 @@ func dump() error {
 	overrideStrParam(&config.DoSessionsDump, doSessionsDump)
 
 	if config.AppID == 0 || config.AppHash == "" {
-		log.Error(nil, "app_id and app_hash are required (in config or flags)")
+		log.Error(nil, "app_id and app_hash are required (in .env, config or flags)")
 		flag.Usage()
 		os.Exit(2)
 	}

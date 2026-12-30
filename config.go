@@ -2,11 +2,15 @@ package main
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
+	"errors"
+	"io/fs"
 	"os"
 	"strconv"
 
 	"github.com/ansel1/merry/v2"
+	"github.com/joho/godotenv"
 )
 
 var defaultConfig = Config{
@@ -296,6 +300,23 @@ func ParseConfig(fpath string) (*Config, error) {
 		}
 	}
 	return &cfg, nil
+}
+
+// loadEnv overrides app credentials with environment variables.
+// Variables from the optional .env file do not replace already set ones.
+func (c *Config) loadEnv(fpath string) error {
+	if err := godotenv.Load(fpath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return merry.Prepend(err, fpath)
+	}
+	if appID := os.Getenv("TG_APP_ID"); appID != "" {
+		id, err := strconv.ParseInt(appID, 10, 32)
+		if err != nil {
+			return merry.Prepend(err, "TG_APP_ID")
+		}
+		c.AppID = int32(id)
+	}
+	c.AppHash = cmp.Or(os.Getenv("TG_APP_HASH"), c.AppHash)
+	return nil
 }
 
 func parseConfigFilters(buf []byte) (ConfigChatFilter, error) {

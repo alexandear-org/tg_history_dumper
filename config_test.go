@@ -208,3 +208,27 @@ func Test__ConfigChatHistoryLimit__For(t *testing.T) {
 	assertEqual(t, l.For(&Chat{ID: 2}), int32(2000))
 	assertEqual(t, l.For(&Chat{ID: 3}), int32(0))
 }
+
+func Test__Config__loadEnv(t *testing.T) {
+	// t.Setenv restores the variables that godotenv sets
+	t.Setenv("TG_APP_ID", "")
+	t.Setenv("TG_APP_HASH", "from-env")
+	os.Unsetenv("TG_APP_ID")
+
+	file, err := writeTestConfig("TG_APP_ID=123\nTG_APP_HASH=from-file\n")
+	defer removeTestConfig(file)
+	assertOk(t, err)
+
+	cfg := &Config{AppID: 1, AppHash: "from-config"}
+	assertOk(t, cfg.loadEnv(file.Name()))
+	assertEqual(t, cfg, &Config{AppID: 123, AppHash: "from-env"})
+}
+
+func Test__Config__loadEnv__NoFile(t *testing.T) {
+	t.Setenv("TG_APP_ID", "")
+	t.Setenv("TG_APP_HASH", "")
+
+	cfg := &Config{AppID: 1, AppHash: "from-config"}
+	assertOk(t, cfg.loadEnv("blablafile"))
+	assertEqual(t, cfg, &Config{AppID: 1, AppHash: "from-config"})
+}

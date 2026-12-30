@@ -4,3 +4,4 @@
 /config*.json
 /*.session
 /history*/
+/.env

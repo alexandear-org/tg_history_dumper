@@ -39,6 +39,17 @@ go build
 
 It will ask credentials, save session to `tg.session` file and download all dialogs (without media) to `history` folder.
 
+### Environment
+
+`app_id` and `app_hash` may be kept out of the config and the command line. Copy `.env.example` to `.env` and fill it in:
+
+```sh
+TG_APP_ID=12345
+TG_APP_HASH=abcdefg
+```
+
+`.env` is read from the current directory. Priority from highest to lowest: arguments, environment variables, `.env`, config.
+
 ### Config
 
 ...is read from `config.json`, different file may be provided via `-config` [argument](#arguments).
